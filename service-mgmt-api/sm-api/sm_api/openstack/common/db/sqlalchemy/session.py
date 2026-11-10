@@ -16,7 +16,7 @@
 #    License for the specific language governing permissions and limitations
 #    under the License.
 #
-# Copyright (c) 2013-2014 Wind River Systems, Inc.
+# Copyright (c) 2013-2014, 2026 Wind River Systems, Inc.
 #
 
 
@@ -251,7 +251,6 @@ from contextlib import contextmanager
 import re
 import time
 
-from eventlet import greenthread
 from oslo_config import cfg
 import six
 from sqlalchemy import event
@@ -531,12 +530,19 @@ def _add_regexp_listener(dbapi_con, con_record):
 
 def _greenthread_yield(dbapi_con, con_record):
     """
-    Ensure other greenthreads get a chance to execute by forcing a context
-    switch. With common database backends (eg MySQLdb and sqlite), there is
-    no implicit yield caused by network I/O since they are implemented by
-    C libraries that eventlet cannot monkey patch.
+    Ensure other tasks get a chance to execute by forcing a context switch.
+    With common database backends there is no implicit yield caused by network
+    I/O, since they are implemented by C libraries that eventlet cannot monkey
+    patch; this tree uses psycopg2 and does not install psycogreen, so a DB wait
+    has never yielded on its own.
+
+    time.sleep is monkey patched while eventlet is still in use, so this keeps
+    yielding exactly as it did. Once the threading backend is selected the OS
+    scheduler preempts on its own and this listener can be dropped.
     """
-    greenthread.sleep(0)
+    # TODO(svanka): remove this listener once eventlet is gone from
+    # sm-api; the OS scheduler preempts on its own.
+    time.sleep(0)
 
 
 def _ping_listener(dbapi_conn, connection_rec, connection_proxy):

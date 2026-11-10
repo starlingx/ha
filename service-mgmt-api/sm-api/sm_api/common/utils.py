@@ -18,7 +18,7 @@
 #    License for the specific language governing permissions and limitations
 #    under the License.
 #
-# Copyright (c) 2013-2014 Wind River Systems, Inc.
+# Copyright (c) 2013-2014, 2026 Wind River Systems, Inc.
 #
 
 
@@ -38,9 +38,9 @@ import six
 import socket
 import tempfile
 import uuid
+import time
 
 from eventlet.green import subprocess
-from eventlet import greenthread
 import netaddr
 
 from oslo_config import cfg
@@ -171,12 +171,12 @@ def execute(*cmd, **kwargs):
             else:
                 LOG.debug(_('%r failed. Retrying.'), cmd)
                 if delay_on_retry:
-                    greenthread.sleep(random.randint(20, 200) / 100.0)
+                    time.sleep(random.randint(20, 200) / 100.0)
         finally:
             # NOTE(termie): this appears to be necessary to let the subprocess
             #               call clean something up in between calls, without
             #               it two execute calls in a row hangs the second one
-            greenthread.sleep(0)
+            time.sleep(0)
 
 
 def trycmd(*args, **kwargs):
