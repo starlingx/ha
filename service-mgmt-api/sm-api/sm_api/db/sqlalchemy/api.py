@@ -15,16 +15,16 @@
 # License for the specific language governing permissions and limitations
 # under the License.
 #
-# Copyright (c) 2013-2018, 2025 Wind River Systems, Inc.
+# Copyright (c) 2013-2018, 2025-2026 Wind River Systems, Inc.
 #
 
 
 """SQLAlchemy storage backend."""
 
+import contextvars
 import functools
 import sys
 
-import eventlet
 from oslo_config import cfg
 
 # TODO(deva): import MultipleResultsFound and handle it appropriately
@@ -68,13 +68,42 @@ def get_backend():
     return Connection()
 
 
+class _SessionContext(object):
+    """Per-unit-of-work context object for the cached DB session.
+
+    This module caches a session, and its context manager, as attributes on this
+    object. It must therefore be private to the unit of work using the session,
+    and it must be the SAME object for the duration of that unit of work so the
+    cached session is found again and released exactly once.
+    """
+
+
+_session_context = contextvars.ContextVar("sm_api_db_session_context",
+                                          default=None)
+
+
+def _get_session_context():
+    """Return this unit of work's context object, creating it on first use.
+
+    This was previously the current greenthread, which tied the DB layer to
+    eventlet being the concurrency provider. contextvars provides one context per
+    greenthread, per OS thread and per asyncio Task, so the caching and cleanup
+    behaviour is unchanged while that dependency is removed.
+    """
+    ctx = _session_context.get()
+    if ctx is None:
+        ctx = _SessionContext()
+        _session_context.set(ctx)
+    return ctx
+
+
 def db_session_cleanup(cls):
     """Class decorator that automatically adds session cleanup to all non-special methods."""
 
     def method_decorator(method):
         @functools.wraps(method)
         def wrapper(self, *args, **kwargs):
-            _context = eventlet.greenthread.getcurrent()
+            _context = _get_session_context()
             exc_info = (None, None, None)
 
             try:
@@ -118,7 +147,7 @@ def model_query(model, *args, **kwargs):
     """
     session = kwargs.get('session')
     if not session:
-        _context = eventlet.greenthread.getcurrent()
+        _context = _get_session_context()
         if hasattr(_context, '_db_session') and _context._db_session is not None:
             session = _context._db_session
         else:
