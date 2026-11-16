@@ -512,10 +512,10 @@ INSERT INTO "SERVICE_ACTIONS" VALUES('hw-mon','enable','ocf-script','platform','
 INSERT INTO "SERVICE_ACTIONS" VALUES('hw-mon','disable','ocf-script','platform','hwmon','stop','',1,1,1,15,'');
 INSERT INTO "SERVICE_ACTIONS" VALUES('hw-mon','audit-enabled','ocf-script','platform','hwmon','monitor','',2,2,2,15,40);
 INSERT INTO "SERVICE_ACTIONS" VALUES('hw-mon','audit-disabled','ocf-script','platform','hwmon','monitor','',0,0,0,15,40);
-INSERT INTO "SERVICE_ACTIONS" VALUES('dnsmasq','enable','lsb-script','','dnsmasq','start','',2,2,2,15,'');
-INSERT INTO "SERVICE_ACTIONS" VALUES('dnsmasq','disable','lsb-script','','dnsmasq','stop','',1,1,1,15,'');
-INSERT INTO "SERVICE_ACTIONS" VALUES('dnsmasq','audit-enabled','lsb-script','','dnsmasq','status','',2,2,2,15,40);
-INSERT INTO "SERVICE_ACTIONS" VALUES('dnsmasq','audit-disabled','lsb-script','','dnsmasq','status','',0,0,0,15,40);
+INSERT INTO "SERVICE_ACTIONS" VALUES('dnsmasq','enable','sysd-service','','dnsmasq.service','start','',2,2,2,15,'');
+INSERT INTO "SERVICE_ACTIONS" VALUES('dnsmasq','disable','sysd-service','','dnsmasq.service','stop','',1,1,1,15,'');
+INSERT INTO "SERVICE_ACTIONS" VALUES('dnsmasq','audit-enabled','sysd-service','','dnsmasq.service','status','',2,2,2,15,40);
+INSERT INTO "SERVICE_ACTIONS" VALUES('dnsmasq','audit-disabled','sysd-service','','dnsmasq.service','status','',0,0,0,15,40);
 INSERT INTO "SERVICE_ACTIONS" VALUES('etcd','enable','lsb-script','','etcd','start','',2,2,2,15,'');
 INSERT INTO "SERVICE_ACTIONS" VALUES('etcd','disable','lsb-script','','etcd','stop','',1,1,1,15,'');
 INSERT INTO "SERVICE_ACTIONS" VALUES('etcd','audit-enabled','lsb-script','','etcd','status','',2,2,2,15,40);
