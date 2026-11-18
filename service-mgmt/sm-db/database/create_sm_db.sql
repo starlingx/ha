@@ -975,10 +975,10 @@ INSERT INTO "SERVICE_DEPENDENCY" VALUES('action','cert-mon','not-applicable','en
 INSERT INTO "SERVICE_DEPENDENCY" VALUES('action','sysinv-inv','not-applicable','disable','cert-mon','disabled');
 INSERT INTO "SERVICE_DEPENDENCY" VALUES('action','cert-mon','not-applicable','enable','dcmanager-manager','enabled-active');
 INSERT INTO "SERVICE_DEPENDENCY" VALUES('action','dcmanager-manager','not-applicable','disable','cert-mon','disabled');
-INSERT INTO "SERVICE_ACTIONS" VALUES('cert-mon','enable','ocf-script','platform','cert-mon','start','',2,2,2,30,'');
-INSERT INTO "SERVICE_ACTIONS" VALUES('cert-mon','disable','ocf-script','platform','cert-mon','stop','',1,1,1,60,'');
-INSERT INTO "SERVICE_ACTIONS" VALUES('cert-mon','audit-enabled','ocf-script','platform','cert-mon','monitor','',2,2,2,30,40);
-INSERT INTO "SERVICE_ACTIONS" VALUES('cert-mon','audit-disabled','ocf-script','platform','cert-mon','monitor','',0,0,0,30,40);
+INSERT INTO "SERVICE_ACTIONS" VALUES('cert-mon','enable','sysd-service','','cert-mon.service','start','',2,2,2,30,'');
+INSERT INTO "SERVICE_ACTIONS" VALUES('cert-mon','disable','sysd-service','','cert-mon.service','stop','',1,1,1,60,'');
+INSERT INTO "SERVICE_ACTIONS" VALUES('cert-mon','audit-enabled','sysd-service','','cert-mon.service','status','',2,2,2,30,40);
+INSERT INTO "SERVICE_ACTIONS" VALUES('cert-mon','audit-disabled','sysd-service','','cert-mon.service','status','',0,0,0,30,40);
 
 INSERT INTO "SERVICE_GROUP_MEMBERS" SELECT MAX(id) + 1,'no','controller-services','device-image-fs','critical' FROM "SERVICE_GROUP_MEMBERS";
 INSERT INTO "SERVICES" SELECT MAX(id) + 1,'no','device-image-fs','initial','initial','none','none',2,1,90000,4,16,'' FROM "SERVICES";
