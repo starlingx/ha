@@ -675,10 +675,10 @@ INSERT INTO "SERVICE_ACTIONS" VALUES('barbican-keystone-listener','enable','ocf-
 INSERT INTO "SERVICE_ACTIONS" VALUES('barbican-keystone-listener','disable','ocf-script','openstack','barbican-keystone-listener','stop','',1,1,1,20,'');
 INSERT INTO "SERVICE_ACTIONS" VALUES('barbican-keystone-listener','audit-enabled','ocf-script','openstack','barbican-keystone-listener','monitor','',2,2,2,30,30);
 INSERT INTO "SERVICE_ACTIONS" VALUES('barbican-keystone-listener','audit-disabled','ocf-script','openstack','barbican-keystone-listener','monitor','',0,0,0,30,30);
-INSERT INTO "SERVICE_ACTIONS" VALUES('barbican-worker','enable','ocf-script','openstack','barbican-worker','start','',2,2,2,20,'');
-INSERT INTO "SERVICE_ACTIONS" VALUES('barbican-worker','disable','ocf-script','openstack','barbican-worker','stop','',1,1,1,20,'');
-INSERT INTO "SERVICE_ACTIONS" VALUES('barbican-worker','audit-enabled','ocf-script','openstack','barbican-worker','monitor','',2,2,2,30,30);
-INSERT INTO "SERVICE_ACTIONS" VALUES('barbican-worker','audit-disabled','ocf-script','openstack','barbican-worker','monitor','',0,0,0,30,30);
+INSERT INTO "SERVICE_ACTIONS" VALUES('barbican-worker','enable','sysd-service','','barbican-worker.service','start','',2,2,2,20,'');
+INSERT INTO "SERVICE_ACTIONS" VALUES('barbican-worker','disable','sysd-service','','barbican-worker.service','stop','',1,1,1,20,'');
+INSERT INTO "SERVICE_ACTIONS" VALUES('barbican-worker','audit-enabled','sysd-service','','barbican-worker.service','status','',2,2,2,30,30);
+INSERT INTO "SERVICE_ACTIONS" VALUES('barbican-worker','audit-disabled','sysd-service','','barbican-worker.service','status','',0,0,0,30,30);
 INSERT INTO "SERVICE_ACTIONS" VALUES('ironic-ipv4','enable','ocf-script','heartbeat','IPaddr2','start','',2,2,2,20,'');
 INSERT INTO "SERVICE_ACTIONS" VALUES('ironic-ipv4','disable','ocf-script','heartbeat','IPaddr2','stop','',1,1,1,20,'');
 INSERT INTO "SERVICE_ACTIONS" VALUES('ironic-ipv4','audit-enabled','ocf-script','heartbeat','IPaddr2','monitor','',2,2,2,20,5);
