@@ -671,10 +671,10 @@ INSERT INTO "SERVICE_ACTIONS" VALUES('barbican-api','enable','sysd-service','','
 INSERT INTO "SERVICE_ACTIONS" VALUES('barbican-api','disable','sysd-service','','barbican-api.service','stop','',1,1,1,20,'');
 INSERT INTO "SERVICE_ACTIONS" VALUES('barbican-api','audit-enabled','sysd-service','','barbican-api.service','status','',2,2,2,30,30);
 INSERT INTO "SERVICE_ACTIONS" VALUES('barbican-api','audit-disabled','sysd-service','','barbican-api.service','status','',0,0,0,30,30);
-INSERT INTO "SERVICE_ACTIONS" VALUES('barbican-keystone-listener','enable','ocf-script','openstack','barbican-keystone-listener','start','',2,2,2,20,'');
-INSERT INTO "SERVICE_ACTIONS" VALUES('barbican-keystone-listener','disable','ocf-script','openstack','barbican-keystone-listener','stop','',1,1,1,20,'');
-INSERT INTO "SERVICE_ACTIONS" VALUES('barbican-keystone-listener','audit-enabled','ocf-script','openstack','barbican-keystone-listener','monitor','',2,2,2,30,30);
-INSERT INTO "SERVICE_ACTIONS" VALUES('barbican-keystone-listener','audit-disabled','ocf-script','openstack','barbican-keystone-listener','monitor','',0,0,0,30,30);
+INSERT INTO "SERVICE_ACTIONS" VALUES('barbican-keystone-listener','enable','sysd-service','','barbican-keystone-listener.service','start','',2,2,2,20,'');
+INSERT INTO "SERVICE_ACTIONS" VALUES('barbican-keystone-listener','disable','sysd-service','','barbican-keystone-listener.service','stop','',1,1,1,20,'');
+INSERT INTO "SERVICE_ACTIONS" VALUES('barbican-keystone-listener','audit-enabled','sysd-service','','barbican-keystone-listener.service','status','',2,2,2,30,30);
+INSERT INTO "SERVICE_ACTIONS" VALUES('barbican-keystone-listener','audit-disabled','sysd-service','','barbican-keystone-listener.service','status','',0,0,0,30,30);
 INSERT INTO "SERVICE_ACTIONS" VALUES('barbican-worker','enable','sysd-service','','barbican-worker.service','start','',2,2,2,20,'');
 INSERT INTO "SERVICE_ACTIONS" VALUES('barbican-worker','disable','sysd-service','','barbican-worker.service','stop','',1,1,1,20,'');
 INSERT INTO "SERVICE_ACTIONS" VALUES('barbican-worker','audit-enabled','sysd-service','','barbican-worker.service','status','',2,2,2,30,30);
