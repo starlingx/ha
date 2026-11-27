@@ -1,5 +1,5 @@
 //
-// Copyright (c) 2014 Wind River Systems, Inc.
+// Copyright (c) 2014, 2026 Wind River Systems, Inc.
 //
 // SPDX-License-Identifier: Apache-2.0
 //
@@ -58,6 +58,16 @@ extern SmErrorT sm_service_action_abort( char service_name[], int process_id );
 extern SmErrorT sm_service_action_run( char service_name[],
     char instance_name[], char instance_params[], SmServiceActionT action,
     int* process_id, int* timeout_in_ms );
+// ****************************************************************************
+
+// ****************************************************************************
+// Service Action - Run with systemd restart option
+// ================================================
+// Same as sm_service_action_run. If "restart" is true, a systemd unit's
+// "start" is run as "restart" (ignored for LSB and OCF plugins).
+extern SmErrorT sm_service_action_run_extended( char service_name[],
+    char instance_name[], char instance_params[], SmServiceActionT action,
+    bool restart, int* process_id, int* timeout_in_ms );
 // ****************************************************************************
 
 // ****************************************************************************
