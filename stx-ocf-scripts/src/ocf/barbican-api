@@ -48,7 +48,7 @@ OCF_RESKEY_server_port_default="9311"
 : ${OCF_RESKEY_server_port=${OCF_RESKEY_server_port_default}}
 
 SERVICE="openstack-barbican-api.service"
-SERVICE_CPUSHARES=512
+SERVICE_CPUWEIGHT=50
 SERVICE_DESC="OpenStack Key Management API Service (openstack-barbican-api)"
 
 #######################################################################
@@ -281,7 +281,7 @@ barbican_api_start() {
     chown barbican:barbican /run/barbican
     systemd-run --collect --unit=${SERVICE} --slice-inherit \
       --description="${SERVICE_DESC}" \
-      -p CPUShares=${SERVICE_CPUSHARES} \
+      -p CPUWeight=${SERVICE_CPUWEIGHT} \
       -p PIDFile=${OCF_RESKEY_pid} \
       -p User=barbican -p Group=barbican \
       -p RuntimeDirectory=barbican -p RuntimeDirectoryMode=770 \
