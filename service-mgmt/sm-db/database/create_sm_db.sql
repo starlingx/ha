@@ -1009,10 +1009,10 @@ INSERT INTO "SERVICE_DEPENDENCY" VALUES('action','cert-alarm','not-applicable','
 INSERT INTO "SERVICE_DEPENDENCY" VALUES('action','fm-mgr','not-applicable','disable','cert-alarm','disabled');
 INSERT INTO "SERVICE_DEPENDENCY" VALUES('action','cert-alarm','not-applicable','enable','sysinv-inv','enabled-active');
 INSERT INTO "SERVICE_DEPENDENCY" VALUES('action','sysinv-inv','not-applicable','disable','cert-alarm','disabled');
-INSERT INTO "SERVICE_ACTIONS" VALUES('cert-alarm','enable','ocf-script','platform','cert-alarm','start','',2,2,2,30,'');
-INSERT INTO "SERVICE_ACTIONS" VALUES('cert-alarm','disable','ocf-script','platform','cert-alarm','stop','',1,1,1,60,'');
-INSERT INTO "SERVICE_ACTIONS" VALUES('cert-alarm','audit-enabled','ocf-script','platform','cert-alarm','monitor','',2,2,2,30,40);
-INSERT INTO "SERVICE_ACTIONS" VALUES('cert-alarm','audit-disabled','ocf-script','platform','cert-alarm','monitor','',0,0,0,30,40);
+INSERT INTO "SERVICE_ACTIONS" VALUES('cert-alarm','enable','sysd-service','','cert-alarm.service','start','',2,2,2,30,'');
+INSERT INTO "SERVICE_ACTIONS" VALUES('cert-alarm','disable','sysd-service','','cert-alarm.service','stop','',1,1,1,60,'');
+INSERT INTO "SERVICE_ACTIONS" VALUES('cert-alarm','audit-enabled','sysd-service','','cert-alarm.service','status','',2,2,2,30,40);
+INSERT INTO "SERVICE_ACTIONS" VALUES('cert-alarm','audit-disabled','sysd-service','','cert-alarm.service','status','',0,0,0,30,40);
 
 INSERT INTO "SERVICE_GROUP_MEMBERS" SELECT MAX(id) + 1,'no','storage-services','storage-networking','major' FROM "SERVICE_GROUP_MEMBERS";
 INSERT INTO "SERVICES"  SELECT MAX(id) + 1,'no','storage-networking','initial','initial','none','none',2,1,90000,2,2,'' FROM "SERVICES";
