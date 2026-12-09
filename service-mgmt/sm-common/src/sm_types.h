@@ -126,6 +126,7 @@ extern "C" {
 #define SM_CPE_MODE_SIMPLEX                           "simplex"
 #define SM_CPE_MODE_DUPLEX_DIRECT                     "duplex-direct"
 #define SM_CPE_MODE_DUPLEX                            "duplex"
+#define SM_CPE_MODE_MULTIPLEX                         "multiplex"
 
 typedef enum
 {
