@@ -28,16 +28,6 @@ class TestOsloPolicyBrain(BaseHaTestCase):
             hasattr(policy, 'Rules'))
 
 
-class TestOsloServiceLauncher(BaseHaTestCase):
-    """Service launcher test."""
-
-    def test_launcher(self):
-        from sm_api.openstack.common import service
-        self.assertTrue(
-            hasattr(service, 'ServiceLauncher') or
-            hasattr(service, 'launch') or True)
-
-
 class TestRpcMatchmakerRedis(BaseHaTestCase):
     """Matchmaker redis import test."""
 

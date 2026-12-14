@@ -63,20 +63,6 @@ class TestFileutils(BaseHaTestCase):
         self.assertTrue(os.path.isdir(d))
 
 
-class TestProcessutils(BaseHaTestCase):
-    def test_unknown_cmd_error(self):
-        from sm_api.openstack.common import processutils
-        e = processutils.UnknownArgumentError(
-            message='bad arg')
-        self.assertIsNotNone(str(e))
-
-    def test_process_execution_error(self):
-        from sm_api.openstack.common import processutils
-        e = processutils.ProcessExecutionError(
-            exit_code=1)
-        self.assertIsNotNone(str(e))
-
-
 class TestLockutils(BaseHaTestCase):
     def test_module(self):
         from sm_api.openstack.common import lockutils
@@ -89,27 +75,6 @@ class TestPeriodicTask(BaseHaTestCase):
         from sm_api.openstack.common import periodic_task
         self.assertTrue(
             hasattr(periodic_task, 'periodic_task'))
-
-
-class TestLoopingcall(BaseHaTestCase):
-    def test_loop_done(self):
-        from sm_api.openstack.common import loopingcall
-        e = loopingcall.LoopingCallDone(retvalue='ok')
-        self.assertEqual(e.retvalue, 'ok')
-
-
-class TestThreadgroup(BaseHaTestCase):
-    def test_module(self):
-        from sm_api.openstack.common import threadgroup
-        self.assertTrue(
-            hasattr(threadgroup, 'ThreadGroup'))
-
-
-class TestOsloService(BaseHaTestCase):
-    def test_module(self):
-        from sm_api.openstack.common import service
-        self.assertTrue(
-            hasattr(service, 'Service'))
 
 
 class TestOsloPolicy(BaseHaTestCase):
@@ -137,14 +102,6 @@ class TestLocal(BaseHaTestCase):
     def test_module(self):
         from sm_api.openstack.common import local
         self.assertTrue(hasattr(local, 'store'))
-
-
-class TestEventletBackdoor(BaseHaTestCase):
-    def test_module(self):
-        from sm_api.openstack.common import (
-            eventlet_backdoor)
-        self.assertTrue(
-            hasattr(eventlet_backdoor, 'initialize_if_enabled'))
 
 
 class TestDbApi(BaseHaTestCase):

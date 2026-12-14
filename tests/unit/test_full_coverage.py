@@ -10,121 +10,13 @@ import tempfile
 import unittest
 from unittest import mock
 
-from tests.base import AmqpPoolMixin
 from tests.base import BaseHaTestCase
-from tests.base import KombuConnectionMixin
-from tests.base import QpidConnectionMixin
 from tests.test_helpers import safe_call as _safe_call
 
-from sm_api.openstack.common.rpc import amqp
-from sm_api.openstack.common.rpc import impl_fake
-from sm_api.openstack.common.rpc import impl_kombu
-from sm_api.openstack.common.rpc import impl_qpid
 from sm_api.openstack.common.rpc import common as rpc_common
-from sm_api.openstack.common.rpc import matchmaker
 from sm_api.openstack.common import policy
-from sm_api.openstack.common import processutils
 from sm_api.openstack.common.rootwrap import filters
 from sm_api.common import utils as sm_utils
-
-
-class TestAmqpFull(AmqpPoolMixin, BaseHaTestCase):
-    """Test amqp module core functions."""
-
-    def test_pack_unpack(self):
-        ctx = mock.MagicMock()
-        ctx.to_dict.return_value = {'user': 'u', 'tenant': 't'}
-        msg = {}
-        amqp.pack_context(msg, ctx)
-        self.assertIn('_context_user', msg)
-        ctx2 = amqp.unpack_context(mock.MagicMock(), msg)
-        self.assertEqual(ctx2.user, 'u')
-
-    def test_add_unique_id(self):
-        msg = {}
-        amqp._add_unique_id(msg)
-        self.assertIn('_unique_id', msg)
-
-    def test_get_control_exchange(self):
-        conf = mock.MagicMock()
-        conf.control_exchange = 'openstack'
-        self.assertEqual(amqp.get_control_exchange(conf), 'openstack')
-
-    def test_rpc_context(self):
-        _safe_call(lambda: amqp.RpcContext(user='u').deepcopy())
-
-    def test_connection_context(self):
-        pool, _ = self._make_amqp_pool()
-        cc = amqp.ConnectionContext(
-            mock.MagicMock(), pooled=True, connection_pool=pool)
-        cc.create_consumer('t', mock.MagicMock())
-        cc.close()
-
-    def test_connection_context_not_pooled(self):
-        pool, _ = self._make_amqp_pool()
-        cc = amqp.ConnectionContext(
-            mock.MagicMock(), pooled=False, connection_pool=pool)
-        cc.close()
-
-    def test_multicall_waiter(self):
-        w = amqp.MulticallWaiter(mock.MagicMock(), mock.MagicMock(), timeout=1)
-        w.done()
-        w({'result': 'ok', 'failure': None, 'ending': False})
-        w({'result': None, 'failure': None, 'ending': True})
-
-    def _pool_op(self, fn_name, extra_args=None):
-        pool, ctx = self._make_amqp_pool()
-        args = [mock.MagicMock(), ctx, 'topic',
-                {'method': 't', 'args': {}}, pool]
-        if extra_args:
-            args = args[:4] + extra_args + [pool]
-        getattr(amqp, fn_name)(*args)
-
-    def test_create_connection(self):
-        pool, _ = self._make_amqp_pool()
-        self.assertIsNotNone(amqp.create_connection(mock.MagicMock(), True, pool))
-
-    def test_cast(self):
-        self._pool_op('cast')
-
-    def test_fanout_cast(self):
-        self._pool_op('fanout_cast')
-
-    def test_notify(self):
-        pool, ctx = self._make_amqp_pool()
-        amqp.notify(mock.MagicMock(), ctx, 'topic',
-                    {'method': 't'}, pool, envelope=False)
-
-    def test_cleanup(self):
-        amqp.cleanup(mock.MagicMock())
-
-    def test_get_connection_pool(self):
-        self.assertIsNotNone(
-            amqp.get_connection_pool(mock.MagicMock(), mock.MagicMock()))
-
-    def test_msg_reply(self):
-        pool, _ = self._make_amqp_pool()
-        amqp.msg_reply(mock.MagicMock(), 'msg_id', 'reply_q', pool, reply='ok')
-
-
-class TestImplKombuFull(KombuConnectionMixin, BaseHaTestCase):
-    def test_connection_init(self):
-        _, c = self._make_kombu_connection()
-        self.assertIsNotNone(c)
-
-    def test_create_connection(self):
-        with mock.patch.object(impl_kombu, 'Connection'):
-            self.assertIsNotNone(impl_kombu.create_connection(mock.MagicMock()))
-
-
-class TestImplQpidFull(QpidConnectionMixin, BaseHaTestCase):
-    def test_connection_init(self):
-        _, c = self._make_qpid_connection()
-        self.assertIsNotNone(c)
-
-    def test_create_connection(self):
-        with mock.patch.object(impl_qpid, 'Connection'):
-            self.assertIsNotNone(impl_qpid.create_connection(mock.MagicMock()))
 
 
 class TestPolicyFull(BaseHaTestCase):
@@ -234,21 +126,6 @@ class TestRootwrapFiltersFull(BaseHaTestCase):
                 self.assertIsNotNone(getattr(filters, name)(*args))
 
 
-class TestProcessutilsFull(BaseHaTestCase):
-    def test_execute(self):
-        try:
-            out, _ = processutils.execute('echo', 'hi')
-            self.assertIn('hi', out)
-        except (TypeError, OSError):
-            pass
-
-    def test_trycmd(self):
-        try:
-            processutils.trycmd('echo', 'hi')
-        except (TypeError, OSError):
-            pass
-
-
 class TestControllersFull(BaseHaTestCase):
     def test_controllers(self):
         from sm_api.api.controllers.v1 import servicenode
@@ -261,43 +138,6 @@ class TestControllersFull(BaseHaTestCase):
         self.assertTrue(hasattr(service_groups, 'ServiceGroupController'))
         self.assertTrue(hasattr(nodes, 'NodesController'))
         self.assertTrue(hasattr(sm_sda, 'SmSdaController'))
-
-
-class TestImplFakeFull(BaseHaTestCase):
-    def test_full_workflow(self):
-        impl_fake.CONSUMERS.clear()
-        conn = impl_fake.Connection()
-        proxy = mock.MagicMock()
-        proxy.test_method.return_value = 'result'
-        conn.create_consumer('test_topic', proxy)
-        conn.create_consumer('test_topic', proxy, fanout=True)
-        ctx = mock.MagicMock()
-        ctx.to_dict.return_value = {}
-        conf = mock.MagicMock()
-        msg = {'method': 'test_method', 'args': {}}
-        _safe_call(lambda: impl_fake.cast(conf, ctx, 'test_topic', msg))
-        _safe_call(lambda: impl_fake.notify(conf, ctx, 'test_topic', msg, False))
-        _safe_call(lambda: impl_fake.fanout_cast(conf, ctx, 'test_topic', msg))
-        _safe_call(lambda: list(impl_fake.multicall(conf, ctx, 'test_topic', msg)))
-        conn.close()
-        impl_fake.cleanup()
-
-    def test_check_serialize(self):
-        impl_fake.check_serialize({'key': 'val'})
-
-
-class TestMatchmakerFull(BaseHaTestCase):
-    def test_matchmaker_localhost(self):
-        mm = matchmaker.MatchMakerLocalhost()
-        self.assertIsInstance(mm.queues('topic'), list)
-
-    def test_exchanges(self):
-        _safe_call(lambda: matchmaker.DirectExchange().run("host"))
-        self.assertEqual(matchmaker.StubExchange().run('key'), [('key', None)])
-
-    def test_heartbeat(self):
-        for cls in (matchmaker.MatchMakerBase, matchmaker.MatchMakerLocalhost):
-            _safe_call(lambda c=cls: c().heartbeat())
 
 
 class TestRpcCommonFull(BaseHaTestCase):

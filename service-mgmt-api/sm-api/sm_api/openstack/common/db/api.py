@@ -15,7 +15,7 @@
 #    License for the specific language governing permissions and limitations
 #    under the License.
 #
-# Copyright (c) 2013-2014 Wind River Systems, Inc.
+# Copyright (c) 2013-2014, 2026 Wind River Systems, Inc.
 #
 
 
@@ -23,25 +23,13 @@
 
 Supported configuration options:
 
-The following two parameters are in the 'database' group:
+The following parameter is in the 'database' group:
 `backend`: DB backend name or full module path to DB backend module.
-`use_tpool`: Enable thread pooling of DB API calls.
 
 A DB backend module should implement a method named 'get_backend' which
 takes no arguments.  The method can return any object that implements DB
 API methods.
-
-*NOTE*: There are bugs in eventlet when using tpool combined with
-threading locks. The python logging module happens to use such locks.  To
-work around this issue, be sure to specify thread=False with
-eventlet.monkey_patch().
-
-A bug for eventlet has been filed here:
-
-https://bitbucket.org/eventlet/eventlet/issue/137/
 """
-import functools
-
 from oslo_config import cfg
 
 from sm_api.openstack.common import importutils
@@ -54,12 +42,6 @@ db_opts = [
                deprecated_name='db_backend',
                deprecated_group='DEFAULT',
                help='The backend to use for db'),
-    cfg.BoolOpt('use_tpool',
-                default=False,
-                deprecated_name='dbapi_use_tpool',
-                deprecated_group='DEFAULT',
-                help='Enable the experimental use of thread pooling for '
-                     'all DB API calls')
 ]
 
 CONF = cfg.CONF
@@ -77,18 +59,13 @@ class DBAPI(object):
     def __get_backend(self):
         """Get the actual backend.  May be a module or an instance of
         a class.  Doesn't matter to us.  We do this synchronized as it's
-        possible multiple greenthreads started very quickly trying to do
-        DB calls and eventlet can switch threads before self.__backend gets
-        assigned.
+        possible that several threads race to make the first DB call and a
+        thread can be descheduled before self.__backend gets assigned.
         """
         if self.__backend:
             # Another thread assigned it
             return self.__backend
         backend_name = CONF.database.backend
-        self.__use_tpool = CONF.database.use_tpool
-        if self.__use_tpool:
-            from eventlet import tpool
-            self.__tpool = tpool
         # Import the untranslated name if we don't have a
         # mapping.
         backend_path = self.__backend_mapping.get(backend_name,
@@ -99,12 +76,4 @@ class DBAPI(object):
 
     def __getattr__(self, key):
         backend = self.__backend or self.__get_backend()
-        attr = getattr(backend, key)
-        if not self.__use_tpool or not callable(attr):
-            return attr
-
-        def tpool_wrapper(*args, **kwargs):
-            return self.__tpool.execute(attr, *args, **kwargs)
-
-        functools.update_wrapper(tpool_wrapper, attr)
-        return tpool_wrapper
+        return getattr(backend, key)

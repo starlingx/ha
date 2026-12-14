@@ -1,23 +1,18 @@
 #
-# Copyright (c) 2014 Wind River Systems, Inc.
+# Copyright (c) 2014, 2026 Wind River Systems, Inc.
 #
 # SPDX-License-Identifier: Apache-2.0
 #
 from __future__ import print_function
 
-import os
 import sys
 import argparse
 from six.moves import configparser
-import eventlet
 from wsgiref import simple_server
 
 from sm_api.common import config
 from sm_api.common import log
 from sm_api import app
-
-os.environ['EVENTLET_NO_GREENDNS'] = 'yes'
-eventlet.monkey_patch(os=False)
 
 
 def get_handler_cls():

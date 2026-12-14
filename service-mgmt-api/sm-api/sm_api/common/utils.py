@@ -40,7 +40,7 @@ import tempfile
 import uuid
 import time
 
-from eventlet.green import subprocess
+import subprocess
 import netaddr
 
 from oslo_config import cfg
@@ -147,7 +147,8 @@ def execute(*cmd, **kwargs):
                                    stderr=_PIPE,
                                    close_fds=close_fds,
                                    preexec_fn=preexec_fn,
-                                   shell=shell,
+                                   # shell defaults to False; no caller sets it
+                                   shell=shell,  # nosec B602
                                    universal_newlines=True)
             result = None
             if process_input is not None:

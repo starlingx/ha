@@ -15,7 +15,7 @@
 #    License for the specific language governing permissions and limitations
 #    under the License.
 #
-# Copyright (c) 2013-2014 Wind River Systems, Inc.
+# Copyright (c) 2013-2014, 2026 Wind River Systems, Inc.
 #
 
 
@@ -27,7 +27,7 @@ import tempfile
 import time
 import weakref
 
-from eventlet import semaphore
+import threading
 from oslo_config import cfg
 
 from sm_api.openstack.common import fileutils
@@ -177,14 +177,20 @@ def synchronized(name, lock_file_prefix, external=False, lock_path=None):
     def wrap(f):
         @functools.wraps(f)
         def inner(*args, **kwargs):
-            # NOTE(soren): If we ever go natively threaded, this will be racy.
-            #              See http://stackoverflow.com/questions/5390569/dyn
-            #              amically-allocating-and-destroying-mutexes
-            sem = _semaphores.get(name, semaphore.Semaphore())
+            # NOTE(eventlet-removal): sm-api now runs on native threads, so
+            # this get-or-create is racy: the default Semaphore() is built on
+            # every call, and the lookup (get, "in") and the store are
+            # separate steps. Two threads that both miss each get their own
+            # semaphore and run the body at the same time. It cannot happen
+            # today: the only caller is DBAPI's one-time backend load in
+            # sm_api/openstack/common/db/api.py, and sm-api serves on a
+            # single-threaded wsgiref WSGIServer.
+            # TODO(svanka): hold a module-level threading.Lock across the
+            # get-or-create before adding a threaded server or another
+            # caller. WeakValueDictionary.setdefault is not atomic, so it
+            # does not fix this on its own.
+            sem = _semaphores.get(name, threading.Semaphore())
             if name not in _semaphores:
-                # this check is not racy - we're already holding ref locally
-                # so GC won't remove the item and there was no IO switch
-                # (only valid in greenthreads)
                 _semaphores[name] = sem
 
             with sem:

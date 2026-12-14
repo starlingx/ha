@@ -28,12 +28,11 @@ for _mod in _MOCK_MODULES:
     if _mod not in sys.modules:
         sys.modules[_mod] = mock.MagicMock()
 
-# zmq needs __all__ attribute for eventlet.green.zmq
+# zmq needs an __all__ attribute to be star-imported
 if 'zmq' not in sys.modules:
     _zmq = mock.MagicMock()
     _zmq.__all__ = []
     sys.modules['zmq'] = _zmq
-    sys.modules['eventlet.green.zmq'] = _zmq
 
 PROJECT_ROOT = os.path.dirname(
     os.path.dirname(os.path.abspath(__file__)))

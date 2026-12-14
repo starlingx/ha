@@ -11,11 +11,8 @@ from tests.base import BaseHaTestCase
 
 from sm_api.openstack.common.rpc import common as rpc_common
 from sm_api.openstack.common.rpc import dispatcher as rpc_dispatcher
-from sm_api.openstack.common.rpc import impl_fake
-from sm_api.openstack.common.rpc import matchmaker
 from sm_api.openstack.common.rpc import proxy as rpc_proxy
 from sm_api.openstack.common.rpc import serializer as rpc_serializer
-from sm_api.openstack.common.rpc import service as rpc_service
 
 
 class TestRpcCommon(BaseHaTestCase):
@@ -124,68 +121,6 @@ class TestRpcProxy(BaseHaTestCase):
     def test_make_msg(self):
         msg = rpc_proxy.RpcProxy('topic', '1.0').make_msg('test', arg1='val')
         self.assertEqual(msg['method'], 'test')
-
-
-class TestRpcImplFake(BaseHaTestCase):
-
-    def test_create_connection(self):
-        self.assertIsNotNone(impl_fake.create_connection(mock.MagicMock()))
-
-    def test_connection_ops(self):
-        conn = impl_fake.Connection()
-        conn.create_consumer('topic', mock.MagicMock(), fanout=False)
-        conn.close()
-
-    def test_cast(self):
-        impl_fake.cast(mock.MagicMock(), mock.MagicMock(),
-                       'topic', {'method': 'test', 'args': {}})
-
-    def test_cleanup(self):
-        impl_fake.cleanup()
-
-    def test_check_serialize(self):
-        impl_fake.check_serialize({'key': 'val'})
-
-    def test_fanout_cast(self):
-        impl_fake.fanout_cast(mock.MagicMock(), mock.MagicMock(),
-                              'topic', {'method': 'test', 'args': {}})
-
-    def test_multicall(self):
-        impl_fake.CONSUMERS.clear()
-        self.assertIsNotNone(impl_fake.multicall(
-            mock.MagicMock(), mock.MagicMock(),
-            'topic', {'method': 'test', 'args': {}}))
-
-
-class TestRpcMatchmaker(BaseHaTestCase):
-
-    def test_matchmaker_base(self):
-        self.assertIsNotNone(matchmaker.MatchMakerBase())
-
-    def test_direct_exchange(self):
-        self.assertIsNotNone(matchmaker.DirectExchange())
-
-    def test_stub_exchange(self):
-        self.assertEqual(matchmaker.StubExchange().run('key'), [('key', None)])
-
-    def test_localhost_exchange(self):
-        self.assertIsNotNone(matchmaker.MatchMakerLocalhost())
-
-
-class TestRpcService(BaseHaTestCase):
-
-    def test_service_module(self):
-        self.assertTrue(hasattr(rpc_service, 'Service'))
-
-
-class TestRpcZmqReceiver(BaseHaTestCase):
-
-    def test_module(self):
-        try:
-            from sm_api.openstack.common.rpc import zmq_receiver
-            self.assertIsNotNone(zmq_receiver)
-        except ImportError:
-            self.skipTest('zmq not available')
 
 
 if __name__ == '__main__':

@@ -17,7 +17,7 @@
 # License for the specific language governing permissions and limitations
 # under the License.
 #
-# Copyright (c) 2013-2014 Wind River Systems, Inc.
+# Copyright (c) 2013-2014, 2026 Wind River Systems, Inc.
 #
 
 
@@ -25,11 +25,7 @@ import socket
 
 from oslo_config import cfg
 
-from sm_api.openstack.common import context
 from sm_api.openstack.common import log
-from sm_api.openstack.common import periodic_task
-from sm_api.openstack.common import rpc
-from sm_api.openstack.common.rpc import service as rpc_service
 
 
 cfg.CONF.register_opts([
@@ -46,27 +42,15 @@ cfg.CONF.register_opts([
 ])
 
 
-class PeriodicService(rpc_service.Service, periodic_task.PeriodicTasks):
-
-    def start(self):
-        super(PeriodicService, self).start()
-        admin_context = context.RequestContext('admin', 'admin', is_admin=True)
-        self.tg.add_timer(cfg.CONF.periodic_interval,
-                          self.manager.periodic_tasks,
-                          context=admin_context)
-
-
 def prepare_service(argv=None):
     if argv is None:
         argv = []
-    rpc.set_defaults(control_exchange='sm_api')
     cfg.set_defaults(log.log_opts,
                      default_log_levels=['amqplib=WARN',
                                          'qpid.messaging=INFO',
                                          'sqlalchemy=WARN',
                                          'keystoneclient=INFO',
                                          'stevedore=INFO',
-                                         'eventlet.wsgi.server=WARN'
                                          ])
     cfg.CONF(argv[1:], project='sm_api')
     log.setup('sm_api')

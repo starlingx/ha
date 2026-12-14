@@ -528,23 +528,6 @@ def _add_regexp_listener(dbapi_con, con_record):
     dbapi_con.create_function('regexp', 2, regexp)
 
 
-def _greenthread_yield(dbapi_con, con_record):
-    """
-    Ensure other tasks get a chance to execute by forcing a context switch.
-    With common database backends there is no implicit yield caused by network
-    I/O, since they are implemented by C libraries that eventlet cannot monkey
-    patch; this tree uses psycopg2 and does not install psycogreen, so a DB wait
-    has never yielded on its own.
-
-    time.sleep is monkey patched while eventlet is still in use, so this keeps
-    yielding exactly as it did. Once the threading backend is selected the OS
-    scheduler preempts on its own and this listener can be dropped.
-    """
-    # TODO(svanka): remove this listener once eventlet is gone from
-    # sm-api; the OS scheduler preempts on its own.
-    time.sleep(0)
-
-
 def _ping_listener(dbapi_conn, connection_rec, connection_proxy):
     """
     Ensures that MySQL connections checked out of the
@@ -611,8 +594,6 @@ def create_engine(sql_connection, sqlite_fk=False):
 
     if not engine:
         engine = sqlalchemy.create_engine(sql_connection, **engine_args)
-
-    sqlalchemy.event.listen(engine, 'checkin', _greenthread_yield)
 
     if 'mysql' in connection_dict.drivername:
         sqlalchemy.event.listen(engine, 'checkout', _ping_listener)
