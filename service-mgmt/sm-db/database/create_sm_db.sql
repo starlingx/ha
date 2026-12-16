@@ -508,10 +508,10 @@ INSERT INTO "SERVICE_ACTIONS" VALUES('mtc-agent','enable','ocf-script','platform
 INSERT INTO "SERVICE_ACTIONS" VALUES('mtc-agent','disable','ocf-script','platform','mtcAgent','stop','',1,1,1,15,'');
 INSERT INTO "SERVICE_ACTIONS" VALUES('mtc-agent','audit-enabled','ocf-script','platform','mtcAgent','monitor','',2,2,2,15,40);
 INSERT INTO "SERVICE_ACTIONS" VALUES('mtc-agent','audit-disabled','ocf-script','platform','mtcAgent','monitor','',0,0,0,15,40);
-INSERT INTO "SERVICE_ACTIONS" VALUES('hw-mon','enable','ocf-script','platform','hwmon','start','',2,2,2,15,'');
-INSERT INTO "SERVICE_ACTIONS" VALUES('hw-mon','disable','ocf-script','platform','hwmon','stop','',1,1,1,15,'');
-INSERT INTO "SERVICE_ACTIONS" VALUES('hw-mon','audit-enabled','ocf-script','platform','hwmon','monitor','',2,2,2,15,40);
-INSERT INTO "SERVICE_ACTIONS" VALUES('hw-mon','audit-disabled','ocf-script','platform','hwmon','monitor','',0,0,0,15,40);
+INSERT INTO "SERVICE_ACTIONS" VALUES('hw-mon','enable','sysd-service','','hwmon.service','start','',2,2,2,15,'');
+INSERT INTO "SERVICE_ACTIONS" VALUES('hw-mon','disable','sysd-service','','hwmon.service','stop','',1,1,1,15,'');
+INSERT INTO "SERVICE_ACTIONS" VALUES('hw-mon','audit-enabled','sysd-service','','hwmon.monitor.service','monitor','',2,2,2,15,40);
+INSERT INTO "SERVICE_ACTIONS" VALUES('hw-mon','audit-disabled','sysd-service','','hwmon.monitor.service','monitor','',0,0,0,15,40);
 INSERT INTO "SERVICE_ACTIONS" VALUES('dnsmasq','enable','sysd-service','','dnsmasq.service','start','',2,2,2,15,'');
 INSERT INTO "SERVICE_ACTIONS" VALUES('dnsmasq','disable','sysd-service','','dnsmasq.service','stop','',1,1,1,15,'');
 INSERT INTO "SERVICE_ACTIONS" VALUES('dnsmasq','audit-enabled','sysd-service','','dnsmasq.service','status','',2,2,2,15,40);
