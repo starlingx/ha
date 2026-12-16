@@ -1,5 +1,5 @@
 //
-// Copyright (c) 2014,2023 Wind River Systems, Inc.
+// Copyright (c) 2014, 2026 Wind River Systems, Inc.
 //
 // SPDX-License-Identifier: Apache-2.0
 //
@@ -419,11 +419,12 @@ SmErrorT sm_service_enable( SmServiceT* service )
     DPRINTFD( "All dependencies for service (%s) were met.", service->name );
 
     // Run action.
-    error = sm_service_action_run( service->name,
-                                   service->instance_name,
-                                   service->instance_params,
-                                   SM_SERVICE_ACTION_ENABLE,
-                                   &process_id, &timeout );
+    error = sm_service_action_run_extended( service->name,
+                                            service->instance_name,
+                                            service->instance_params,
+                                            SM_SERVICE_ACTION_ENABLE,
+                                            service->restart_on_enable,
+                                            &process_id, &timeout );
     if( SM_OKAY != error )
     {
         DPRINTFE( "Failed to run enable action for service (%s), "

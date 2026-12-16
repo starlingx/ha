@@ -1176,9 +1176,11 @@ static void sm_service_action_child_prepare(
  *        SM_SERVICE_ACTION_PLUGIN_FAILURE.
  *
  * @param[in] action_data  Systemd action to run.
+ * @param[in] restart      If true, a "start" is run as "restart" instead, so a
+ *                         unit systemd still considers active is restarted.
  */
 static void sm_service_action_child_exec_systemd(
-    SmServiceActionDataT* action_data )
+    SmServiceActionDataT* action_data, bool restart )
 {
     char systemctl_cmd[SM_SERVICE_ACTION_PLUGIN_COMMAND_MAX_CHAR];
     char unit_name[SM_SERVICE_ACTION_SYSD_UNIT_NAME_MAX_CHAR];
@@ -1191,6 +1193,11 @@ static void sm_service_action_child_exec_systemd(
                   "command (%s).", action_data->service_name,
                   action_data->plugin_command );
         exit( SM_SERVICE_ACTION_PLUGIN_FAILURE );
+    }
+
+    if( restart && ( 0 == strcmp( "start", systemctl_cmd ) ) )
+    {
+        snprintf( systemctl_cmd, sizeof(systemctl_cmd), "restart" );
     }
 
     if( is_systemd_template( action_data ) )
@@ -1235,13 +1242,14 @@ static void sm_service_action_child_exec_systemd(
  *
  * @param[in] action_data  Action to exec.
  * @param[in] plugin_exec  Resolved exec path (LSB/OCF only).
+ * @param[in] restart      Systemd units only: run "start" as "restart".
  */
 static void sm_service_action_child_exec(
-    SmServiceActionDataT* action_data, char plugin_exec[] )
+    SmServiceActionDataT* action_data, char plugin_exec[], bool restart )
 {
     if( is_systemd( action_data ) )
     {
-        sm_service_action_child_exec_systemd( action_data );
+        sm_service_action_child_exec_systemd( action_data, restart );
         return;
     }
 
@@ -1289,15 +1297,18 @@ static void sm_service_action_child_exec(
  * @param[in]  instance_name   Instance name (for environment setup).
  * @param[in]  instance_params Instance parameters (for environment setup).
  * @param[in]  action          Action to run.
+ * @param[in]  restart         Systemd units only: run a "start" as "restart",
+ *                             for a unit systemd still considers active.
+ *                             Ignored for LSB and OCF plugins.
  * @param[out] process_id      Pid of the forked child (-1 on failure).
  * @param[out] timeout_in_ms   Action timeout in milliseconds (0 on failure).
  *
  * @return SM_OKAY if the child was forked; SM_NOT_FOUND if the action is
  *         unknown; an error code on resolve/validate/fork failure.
  */
-SmErrorT sm_service_action_run( char service_name[], char instance_name[],
-    char instance_params[], SmServiceActionT action, int* process_id,
-    int* timeout_in_ms )
+SmErrorT sm_service_action_run_extended( char service_name[],
+    char instance_name[], char instance_params[], SmServiceActionT action,
+    bool restart, int* process_id, int* timeout_in_ms )
 {
     pid_t pid;
     bool service_managed = true;
@@ -1347,6 +1358,13 @@ SmErrorT sm_service_action_run( char service_name[], char instance_name[],
         }
     }
 
+    if(( service_managed )&&( restart )&&( is_systemd( action_data ) ))
+    {
+        DPRINTFI( "Service (%s) action (%s) will restart its systemd unit "
+                  "(%s) instead of start.", action_data->service_name,
+                  sm_service_action_str( action ), action_data->plugin_name );
+    }
+
     pid = fork();
     if( 0 > pid )
     {
@@ -1376,7 +1394,7 @@ SmErrorT sm_service_action_run( char service_name[], char instance_name[],
             exit( SM_SERVICE_ACTION_PLUGIN_FAILURE );
         }
 
-        sm_service_action_child_exec( action_data, plugin_exec );
+        sm_service_action_child_exec( action_data, plugin_exec, restart );
 
         exit( SM_SERVICE_ACTION_PLUGIN_FAILURE );
 
@@ -1390,6 +1408,32 @@ SmErrorT sm_service_action_run( char service_name[], char instance_name[],
     }
 
     return( SM_OKAY );
+}
+// ****************************************************************************
+
+// ****************************************************************************
+// Service Action - Run
+// ====================
+/**
+ * @brief Run an action for a service without the systemd restart option. See
+ *        sm_service_action_run_extended.
+ *
+ * @param[in]  service_name    Service name.
+ * @param[in]  instance_name   Instance name (for environment setup).
+ * @param[in]  instance_params Instance parameters (for environment setup).
+ * @param[in]  action          Action to run.
+ * @param[out] process_id      Pid of the forked child (-1 on failure).
+ * @param[out] timeout_in_ms   Action timeout in milliseconds (0 on failure).
+ *
+ * @return See sm_service_action_run_extended.
+ */
+SmErrorT sm_service_action_run( char service_name[], char instance_name[],
+    char instance_params[], SmServiceActionT action, int* process_id,
+    int* timeout_in_ms )
+{
+    return( sm_service_action_run_extended( service_name, instance_name,
+                                            instance_params, action, false,
+                                            process_id, timeout_in_ms ) );
 }
 // ****************************************************************************
 

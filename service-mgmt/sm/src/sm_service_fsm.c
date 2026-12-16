@@ -1,5 +1,5 @@
 //
-// Copyright (c) 2014 Wind River Systems, Inc.
+// Copyright (c) 2014, 2026 Wind River Systems, Inc.
 //
 // SPDX-License-Identifier: Apache-2.0
 //
@@ -1326,6 +1326,21 @@ SmErrorT sm_service_fsm_action_complete_handler( char service_name[],
             DPRINTFE_SVC( "Unknown action (%s) for service (%s).",
                       sm_service_action_str( action ), service_name );
         break;
+    }
+
+    // An audit-enabled state mismatch where the service is reported disabled
+    // runs no stop action, so remember to restart (not start) on the next
+    // enable. A passing audit-enabled clears it.
+    if( SM_SERVICE_ACTION_AUDIT_ENABLED == action )
+    {
+        if(( SM_SERVICE_EVENT_AUDIT_MISMATCH == event )&&
+           ( SM_SERVICE_STATE_DISABLED == state ))
+        {
+            service->restart_on_enable = true;
+
+        } else if( SM_SERVICE_EVENT_AUDIT_SUCCESS == event ) {
+            service->restart_on_enable = false;
+        }
     }
 
     if( SM_SERVICE_EVENT_UNKNOWN != event )

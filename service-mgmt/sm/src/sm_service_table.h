@@ -1,5 +1,5 @@
 //
-// Copyright (c) 2014-2018 Wind River Systems, Inc.
+// Copyright (c) 2014, 2026 Wind River Systems, Inc.
 //
 // SPDX-License-Identifier: Apache-2.0
 //
@@ -56,6 +56,8 @@ typedef struct
     bool disable_check_dependency;
     //flag to indicate disable a service without disabling its dependency
     bool disable_skip_dependent;
+    // indicates whether systemd start or restart is called on service enable
+    bool restart_on_enable;
     char group_name[SM_SERVICE_GROUP_NAME_MAX_CHAR];
     bool provisioned;
 } SmServiceT;
