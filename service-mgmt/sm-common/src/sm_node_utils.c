@@ -296,6 +296,12 @@ SmSystemModeT sm_node_utils_get_system_mode()
             {
                 return SM_SYSTEM_MODE_CPE_DUPLEX_DC;
             }
+            else if ( 0 == strcmp(SM_CPE_MODE_MULTIPLEX, system_mode) )
+            {
+                // Service Manager runs on two controllers only, and that
+                // pair of a multiplex system behaves as a duplex system.
+                return SM_SYSTEM_MODE_CPE_DUPLEX;
+            }
         } else if ( 0 == strcmp("Standard", system_type) ) {
             return SM_SYSTEM_MODE_STANDARD;
         }
