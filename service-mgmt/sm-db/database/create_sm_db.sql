@@ -482,10 +482,10 @@ INSERT INTO "SERVICE_ACTIONS" VALUES('sysinv-conductor','enable','ocf-script','p
 INSERT INTO "SERVICE_ACTIONS" VALUES('sysinv-conductor','disable','ocf-script','platform','sysinv-conductor','stop','',1,1,1,20,'');
 INSERT INTO "SERVICE_ACTIONS" VALUES('sysinv-conductor','audit-enabled','ocf-script','platform','sysinv-conductor','monitor','',2,2,2,30,40);
 INSERT INTO "SERVICE_ACTIONS" VALUES('sysinv-conductor','audit-disabled','ocf-script','platform','sysinv-conductor','monitor','',0,0,0,30,40);
-INSERT INTO "SERVICE_ACTIONS" VALUES('mtc-agent','enable','ocf-script','platform','mtcAgent','start','',2,2,2,30,'');
-INSERT INTO "SERVICE_ACTIONS" VALUES('mtc-agent','disable','ocf-script','platform','mtcAgent','stop','',1,1,1,15,'');
-INSERT INTO "SERVICE_ACTIONS" VALUES('mtc-agent','audit-enabled','ocf-script','platform','mtcAgent','monitor','',2,2,2,15,40);
-INSERT INTO "SERVICE_ACTIONS" VALUES('mtc-agent','audit-disabled','ocf-script','platform','mtcAgent','monitor','',0,0,0,15,40);
+INSERT INTO "SERVICE_ACTIONS" VALUES('mtc-agent','enable','sysd-service','','mtcAgent.service','start','',2,2,2,30,'');
+INSERT INTO "SERVICE_ACTIONS" VALUES('mtc-agent','disable','sysd-service','','mtcAgent.service','stop','',1,1,1,15,'');
+INSERT INTO "SERVICE_ACTIONS" VALUES('mtc-agent','audit-enabled','sysd-service','','mtcAgent.monitor.service','monitor','',2,2,2,15,40);
+INSERT INTO "SERVICE_ACTIONS" VALUES('mtc-agent','audit-disabled','sysd-service','','mtcAgent.monitor.service','monitor','',0,0,0,15,40);
 INSERT INTO "SERVICE_ACTIONS" VALUES('hw-mon','enable','sysd-service','','hwmon.service','start','',2,2,2,15,'');
 INSERT INTO "SERVICE_ACTIONS" VALUES('hw-mon','disable','sysd-service','','hwmon.service','stop','',1,1,1,15,'');
 INSERT INTO "SERVICE_ACTIONS" VALUES('hw-mon','audit-enabled','sysd-service','','hwmon.monitor.service','monitor','',2,2,2,15,40);
