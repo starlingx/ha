@@ -556,10 +556,10 @@ INSERT INTO "SERVICE_ACTIONS" VALUES('cinder-lvm','enable','ocf-script','heartbe
 INSERT INTO "SERVICE_ACTIONS" VALUES('cinder-lvm','disable','ocf-script','heartbeat','LVM','stop','',1,1,1,30,20);
 INSERT INTO "SERVICE_ACTIONS" VALUES('cinder-lvm','audit-enabled','ocf-script','heartbeat','LVM','monitor','',2,2,2,60,20);
 INSERT INTO "SERVICE_ACTIONS" VALUES('cinder-lvm','audit-disabled','ocf-script','heartbeat','LVM','monitor','',0,0,0,30,20);
-INSERT INTO "SERVICE_ACTIONS" VALUES('pxeboot-ipv4','enable','ocf-script','heartbeat','IPaddr2','start','',2,2,2,20,'');
-INSERT INTO "SERVICE_ACTIONS" VALUES('pxeboot-ipv4','disable','ocf-script','heartbeat','IPaddr2','stop','',1,1,1,20,'');
-INSERT INTO "SERVICE_ACTIONS" VALUES('pxeboot-ipv4','audit-enabled','ocf-script','heartbeat','IPaddr2','monitor','',2,2,2,20,5);
-INSERT INTO "SERVICE_ACTIONS" VALUES('pxeboot-ipv4','audit-disabled','ocf-script','heartbeat','IPaddr2','monitor','',0,0,0,20,5);
+INSERT INTO "SERVICE_ACTIONS" VALUES('pxeboot-ipv4','enable','sysd-template','','vip@.service','start','pxeboot-ipv4',2,2,2,20,'');
+INSERT INTO "SERVICE_ACTIONS" VALUES('pxeboot-ipv4','disable','sysd-template','','vip@.service','stop','pxeboot-ipv4',1,1,1,20,'');
+INSERT INTO "SERVICE_ACTIONS" VALUES('pxeboot-ipv4','audit-enabled','sysd-template','','vip-monitor@.service','monitor','pxeboot-ipv4',2,2,2,20,5);
+INSERT INTO "SERVICE_ACTIONS" VALUES('pxeboot-ipv4','audit-disabled','sysd-template','','vip-monitor@.service','monitor','pxeboot-ipv4',0,0,0,20,5);
 INSERT INTO "SERVICE_ACTIONS" VALUES('iscsi','enable','lsb-script','','target','start','',2,2,2,20,'');
 INSERT INTO "SERVICE_ACTIONS" VALUES('iscsi','disable','lsb-script','','target','stop','',1,1,1,20,'');
 INSERT INTO "SERVICE_ACTIONS" VALUES('iscsi','audit-enabled','lsb-script','','target','status','',2,2,2,20,30);
